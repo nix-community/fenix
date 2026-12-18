@@ -171,15 +171,19 @@ let
 
           ${optionalString (component == "rustfmt-preview") ''
             ${optionalString stdenv.hostPlatform.isLinux ''
-              patchelf \
-                --set-rpath ${toolchain.rustc}/lib $out/bin/rustfmt || true
+              for bin in rustfmt cargo-fmt; do
+                patchelf \
+                  --set-rpath ${toolchain.rustc}/lib $out/bin/$bin || true
+              done
             ''}
             ${
               # error: install_name_tool: changing install names or rpaths can't be redone
               # because larger updated load commands do not fit (the program must be relinked)
               optionalString stdenv.hostPlatform.isDarwin ''
-                wrapProgram $out/bin/rustfmt \
-                  --prefix DYLD_LIBRARY_PATH : ${toolchain.rustc}/lib
+                for bin in rustfmt cargo-fmt; do
+                  wrapProgram $out/bin/$bin \
+                    --prefix DYLD_LIBRARY_PATH : ${toolchain.rustc}/lib
+                done
               ''
             }
           ''}
