@@ -10,7 +10,7 @@ let
     platforms removeSuffix replaceStrings;
 
   combine = callPackage ./combine.nix { };
-  rpath = "${zlib}/lib:$out/lib";
+  rpath = "${zlib}/lib:$out/lib" + optionalString stdenv.hostPlatform.isi686 ":${stdenv.cc.cc.lib}/lib";
 
   # Only available in recent nixpkgs.
   darwinSdkSetup = path + "/pkgs/build-support/wrapper-common/darwin-sdk-setup.bash";
